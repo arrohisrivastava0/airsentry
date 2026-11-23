@@ -13,7 +13,7 @@ To check the code without the real data: `python make_sample.py && python pipeli
 ## Method
 - SQL (SQLite) builds hourly features.
 - Both detectors are fitted on the first 30 days, assumed healthy.
-- An alert needs 3 consecutive hours above the 99th percentile of training scores.
+- An alert needs 6 consecutive hours above the 99.5th percentile of training scores.
 - A failure counts as detected if an alert falls between 24 h before its start and its end.
   Only a positive lead time is an early warning.
 
@@ -30,3 +30,9 @@ seeing the failures, say so, because the test is then no longer unseen.
 
 ## Next
 Power BI dashboard.
+
+## Results (threshold detector, April 2020 onwards)
+- Flagged 4 of 4 reported failures, 2 in advance (9 and 9.5 hours) and 2 after onset.
+- 12 false alarms (0.68 per week).
+- Alert settings were chosen on March false alarms, after an earlier setting had already
+  been checked against the failures, so this is not a fully unseen test.

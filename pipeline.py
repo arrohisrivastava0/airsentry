@@ -54,7 +54,7 @@ def hourly_features(db):
     return df.reset_index(drop=True)
 
 
-def score(df, train_days=30, quantile=0.99, persist=3, lstm=False):
+def score(df, train_days=30, quantile=0.995, persist=6, lstm=False):
     """Fit on the first month only, then flag sustained high scores."""
     train = df.hour < df.hour.min() + pd.Timedelta(days=train_days)
     X = df.drop(columns=["hour", "available_at", "n_samples"])
