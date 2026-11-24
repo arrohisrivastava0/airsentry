@@ -1,44 +1,55 @@
-# Compressor early-warning system (MetroPT-3)
+# AirSentry: Early Failure Warning for Metro Air Compressors
 
-Flags unusual behaviour in a metro train's air compressor and checks alerts against reported failures.
+Flags unusual behaviour in a metro train’s air compressor and checks the alerts against reported failures, using 1.5 million sensor readings from the MetroPT-3 dataset.
+
+![AirSentry Power BI dashboard](dashboard.png)
+
+## Results
+Threshold detector, April to August 2020:
+
+- Flagged **4 of 4** reported failures.
+- **2 were flagged in advance** (9 and 9.5 hours), and 2 about 5 hours after they began.
+- **12 false alarms** (0.68 per week).
+
+### Model comparison
+First run, with the earlier alert rule (3 hours above the 99th percentile), March to August:
+
+| Detector | Failures flagged | Flagged in advance | False alarms per week |
+|---|---|---|---|
+| Threshold | 4 of 4 | 3 | 2.33 |
+| Isolation Forest | 4 of 4 | 3 | 5.50 |
+| LSTM autoencoder | 3 of 4 | 2 | 3.31 |
+
+The threshold detector was then tuned on March false alarms. The other two were not taken further.
+
+## Method
+- SQL (SQLite) turns the raw readings into hourly features.
+- Detectors are fitted on the first 30 days, which are assumed healthy.
+- An alert needs 6 consecutive hours above the 99.5th percentile of training scores.
+- A failure counts as detected if an alert falls between 24 hours before its start and its end.
 
 ## Run
 1. `pip install -r requirements.txt`
-2. Download MetroPT-3 from https://archive.ics.uci.edu/dataset/791/metropt+3+dataset and unzip it here.
-3. `python pipeline.py "MetroPT3(AirCompressor).csv"`
-4. `pytest`
+2. Download [MetroPT-3](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset) and put the CSV in this folder.
+3. `python pipeline.py "MetroPT3(AirCompressor).csv"` builds the features and scores.
+4. `python final_eval.py` produces the April to August results above.
+5. `pytest` runs the tests.
 
-To check the code without the real data: `python make_sample.py && python pipeline.py sample.csv`.
+`python tune.py` repeats the March tuning (after step 3).
 
-## Method
-- SQL (SQLite) builds hourly features.
-- Both detectors are fitted on the first 30 days, assumed healthy.
-- An alert needs 6 consecutive hours above the 99.5th percentile of training scores.
-- A failure counts as detected if an alert falls between 24 h before its start and its end.
-  Only a positive lead time is an early warning.
+For the LSTM autoencoder, run `pip install tensorflow` and add `--lstm` to step 3.
 
-## LSTM autoencoder (optional)
-`pip install tensorflow`, then add `--lstm`. It reads 24-hour windows. Its alert level comes from
-errors on its own training data, which may be optimistic and raise false alarms.
-
-`results/alert_drivers.csv` lists the most unusual features in each alert hour. These are clues,
-not proven causes, especially for the Isolation Forest and LSTM.
+Step 3 prints figures that include March, so they differ from the results above.
 
 ## Limits
-Very few reported failures, so results are indicative only. If you tune settings after
-seeing the failures, say so, because the test is then no longer unseen.
+- Only four reported failures from one compressor, so the results are indicative only.
+- The test is not fully unseen: an earlier setting had been checked against the failures before tuning.
+- Alert drivers (`results/alert_drivers.csv`) are clues, not proven causes.
+- The LSTM’s alert level comes from its own training errors, which may be optimistic.
 
-## Next
-Power BI dashboard.
+## Next steps
+- Use a longer healthy training period.
+- Investigate the two late alerts.
 
-## Results (threshold detector, April 2020 onwards)
-- Flagged 4 of 4 reported failures, 2 in advance (9 and 9.5 hours) and 2 after onset.
-- 12 false alarms (0.68 per week).
-- Alert settings were chosen on March false alarms, after an earlier setting had already
-  been checked against the failures, so this is not a fully unseen test.
-
-## Dashboard
-![AirSentry Power BI dashboard](dashboard.png)
-
-Data: MetroPT-3 dataset, UCI Machine Learning Repository
-https://archive.ics.uci.edu/dataset/791/metropt+3+dataset
+## Data
+MetroPT-3 dataset, UCI Machine Learning Repository.
