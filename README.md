@@ -36,3 +36,9 @@ Power BI dashboard.
 - 12 false alarms (0.68 per week).
 - Alert settings were chosen on March false alarms, after an earlier setting had already
   been checked against the failures, so this is not a fully unseen test.
+
+## Dashboard
+![AirSentry Power BI dashboard](dashboard.png)
+
+Data: MetroPT-3 dataset, UCI Machine Learning Repository
+https://archive.ics.uci.edu/dataset/791/metropt+3+dataset
